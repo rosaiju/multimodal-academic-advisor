@@ -40,3 +40,6 @@ backend/benchmarks/reports/
 
 # start-demo.ps1 logs and the PIDs of the servers it started
 .demo/
+
+# VM appliance build output (deploy/vm/README.md)
+deploy/vm/out/

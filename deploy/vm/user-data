@@ -1,0 +1,53 @@
+#cloud-config
+# Stage 2 of the VM appliance build: runs ONCE inside the official Ubuntu 24.04
+# cloud image while build-vm.sh boots it under QEMU, then powers the VM off.
+# 10.0.2.2 is the build host as QEMU's user-mode network sees it.
+hostname: advisor-vm
+users:
+  - name: student
+    gecos: Advisor Student
+    groups: [sudo]
+    shell: /bin/bash
+    lock_passwd: false
+    plain_text_passwd: advisor
+ssh_pwauth: true
+write_files:
+  - path: /etc/netplan/01-advisor.yaml
+    permissions: "0600"
+    content: |
+      network:
+        version: 2
+        ethernets:
+          any:
+            match: {name: "en*"}
+            dhcp4: true
+growpart:
+  mode: auto
+  devices: ["/"]
+package_update: true
+packages: [ca-certificates, curl, gnupg]
+runcmd:
+  - curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+  - apt-get install -y --no-install-recommends nodejs
+  - curl -fsSL http://10.0.2.2:8088/advisor-app.tar.gz | tar -xz -C /opt
+  - chown -R student:student /opt/advisor
+  - cp /opt/advisor/deploy/vm/advisor-backend.service /opt/advisor/deploy/vm/advisor-frontend.service /etc/systemd/system/
+  - install -m 755 /opt/advisor/deploy/vm/first-boot-env.sh /usr/local/bin/advisor-first-boot-env
+  - cp /opt/advisor/deploy/vm/issue /etc/issue
+  - systemctl enable advisor-backend.service advisor-frontend.service
+  # Networking that works on any hypervisor NIC (cloud-init's file pins the build MAC).
+  # The replacement, /etc/netplan/01-advisor.yaml, comes from write_files above.
+  - rm -f /etc/netplan/50-cloud-init.yaml
+  # Boot to the screen only: a missing serial port must not slow boot on VirtualBox.
+  - sed -i 's/ console=ttyS0//g' /etc/default/grub.d/*.cfg
+  - update-grub
+  # Seal the image: no more cloud-init, fresh machine-id per import, small disk.
+  - touch /etc/cloud/cloud-init.disabled
+  - test -x /opt/advisor/backend/.venv/bin/python && test -f /opt/advisor/frontend/dist/index.html && node --version && systemctl is-enabled advisor-backend advisor-frontend && echo ADVISOR_INSTALL_OK
+  - apt-get clean
+  - truncate -s 0 /etc/machine-id
+  - fstrim -av
+power_state:
+  mode: poweroff
+  timeout: 60
+  condition: true

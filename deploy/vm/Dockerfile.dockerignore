@@ -1,0 +1,15 @@
+**/.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+frontend/dist
+.demo
+.git
+**/.env
+backend/accounts
+backend/student_records
+backend/uploads
+backend/benchmarks/recordings
+backend/benchmarks/reports
+deploy/vm/out

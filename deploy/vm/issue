@@ -1,0 +1,8 @@
+Multimodal AI Academic Advisor appliance (Ubuntu 24.04) - \n
+
+  The app starts by itself. On the host computer open:  http://localhost:5173
+  (VirtualBox forwards host port 5173 to this VM.)
+
+  Login: student / advisor     App folder: /opt/advisor
+  Status: systemctl status advisor-backend advisor-frontend
+

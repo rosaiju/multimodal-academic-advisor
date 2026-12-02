@@ -1,0 +1,12 @@
+[Unit]
+Description=Academic advisor web app (Vite preview on port 5173, proxies /api to the backend)
+After=advisor-backend.service
+
+[Service]
+User=student
+WorkingDirectory=/opt/advisor/frontend
+ExecStart=/usr/bin/npx vite preview --host 0.0.0.0 --port 5173 --strictPort
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,15 @@
+[Unit]
+Description=Academic advisor backend (FastAPI on 127.0.0.1:8000)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=student
+WorkingDirectory=/opt/advisor/backend
+# Creates backend/.env with a random JWT_SECRET on first boot (never shipped in the image).
+ExecStartPre=/usr/local/bin/advisor-first-boot-env
+ExecStart=/opt/advisor/backend/.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

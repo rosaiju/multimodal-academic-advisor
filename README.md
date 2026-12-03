@@ -198,7 +198,7 @@ the app by itself on boot.
    [v1.0-final release](https://github.com/rosaiju/multimodal-academic-advisor/releases/tag/v1.0-final).
 3. VirtualBox → **File → Import Appliance…** → choose the `.ova` → **Finish**.
 4. Forward the web port once: select the VM → **Settings → Network → Adapter 1 →
-   Advanced → Port Forwarding → +**, Host Port `5173`, Guest Port `5173` → **OK**.
+   Expert → Port Forwarding → +**,Name `web`, Protocol `TCP`, Host IP `127.0.0.1`, Host Port `5173`, Guest IP {leave empty} , Guest Port `5173` → **OK**.
    (Or, with the VM off: `VBoxManage modifyvm "Multimodal Academic Advisor" --natpf1 "web,tcp,127.0.0.1,5173,,5173"`.)
 5. Start the VM. Wait until the login prompt appears (about 30–60 seconds).
 6. On your own computer (the host), open **<http://localhost:5173>**.

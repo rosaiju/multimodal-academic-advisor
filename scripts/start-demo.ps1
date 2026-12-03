@@ -180,7 +180,11 @@ if (-not $importOk) {
 }
 
 # ------------------------------------------------------------ frontend ----
-if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
+# Call npm.cmd, not npm: PowerShell would pick npm.ps1, which re-parses the calling
+# line to rebuild its arguments and can mangle them ("Unknown command: pm").
+$npmCmd = Get-Command npm.cmd -CommandType Application -ErrorAction SilentlyContinue |
+    Select-Object -First 1
+if (-not $npmCmd) {
     Fail 'npm not found. Install Node.js 20+ from nodejs.org and rerun.'
 }
 $lock = Join-Path $frontend 'package-lock.json'
@@ -191,7 +195,7 @@ $needNpm = -not (Test-Path (Join-Path $frontend 'node_modules\vite')) -or
 if ($needNpm) {
     Say 'Installing frontend packages ...'
     Push-Location $frontend
-    try { & npm install --no-audit --no-fund; $npmExit = $LASTEXITCODE } finally { Pop-Location }
+    try { & $npmCmd.Source install --no-audit --no-fund; $npmExit = $LASTEXITCODE } finally { Pop-Location }
     if ($npmExit -ne 0) { Fail 'npm install failed - see the messages above.' }
 }
 
